@@ -1,18 +1,19 @@
 
 import { useEffect, useState } from "react";
 import {
-  BrowserRouter,
   Routes,
   Route,
   Navigate,
   useLocation,
 } from "react-router-dom";
+
 import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 
 import { ShieldCheck, Globe2 } from "lucide-react";
 
-import { supabase } from "./lib/supabase";
+import { supabase } from "../../src/lib/supabase";
+
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 
@@ -234,6 +235,9 @@ function AdminWorkspace({
     );
   }
 
+  const adminPath =
+    location.pathname.replace(/^\/admin\/?/, "") || "/";
+
   const titles: Record<string, string> = {
     "/": "Dashboard",
     "/products": "Products",
@@ -264,7 +268,7 @@ function AdminWorkspace({
 
       <main className="admin-main">
         <Header
-          title={titles[location.pathname] ?? "Admin"}
+          title={titles[adminPath] ?? "Admin"}
           email={session.user.email ?? ""}
           fullName={profile.full_name ?? ""}
           role={profile.role}
@@ -273,25 +277,29 @@ function AdminWorkspace({
 
         <div className="page-content">
           <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/products" element={<Products />} />
-            <Route path="/leads" element={<Leads />} />
-            <Route path="/blogs" element={<Blogs />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/settings" element={<Setting />} />
+            <Route index element={<Dashboard />} />
+
+            <Route path="products" element={<Products />} />
+            <Route path="leads" element={<Leads />} />
+            <Route path="blogs" element={<Blogs />} />
+            <Route path="analytics" element={<Analytics />} />
+            <Route path="settings" element={<Setting />} />
 
             <Route
-              path="/users"
+              path="users"
               element={
                 profile.role === "super_admin" ? (
                   <UserManagement />
                 ) : (
-                  <Navigate to="/" replace />
+                  <Navigate to="/admin" replace />
                 )
               }
             />
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route
+              path="*"
+              element={<Navigate to="/admin" replace />}
+            />
           </Routes>
         </div>
       </main>
@@ -303,16 +311,6 @@ function AppContent() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data, error }) => {
-      console.log("SUPABASE SESSION CHECK:", {
-        error: error?.message ?? null,
-        userId: data.session?.user?.id ?? null,
-        email: data.session?.user?.email ?? null,
-        hasAccessToken: Boolean(data.session?.access_token),
-      });
-    });
-  }, []);
   useEffect(() => {
     let active = true;
 
@@ -363,10 +361,6 @@ function AppContent() {
   return <AdminWorkspace session={session} onLogout={logout} />;
 }
 
-export default function App() {
-  return (
-    <BrowserRouter>
-      <AppContent />
-    </BrowserRouter>
-  );
+export default function AdminApp() {
+  return <AppContent />;
 }

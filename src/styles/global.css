@@ -7935,3 +7935,24 @@ section[id] {
     flex-direction: column;
   }
 }
+
+
+
+.founder-profile {
+  margin: 24px 0 16px;
+}
+
+.founder-profile h4 {
+  margin: 0 0 7px;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: #111;
+}
+
+.founder-designation {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  color: var(--blue-dark);
+}

@@ -1,4 +1,3 @@
-
 import {
   LayoutDashboard,
   Package,
@@ -22,12 +21,12 @@ type SidebarProps = {
 };
 
 const navigation = [
-  { name: "Dashboard", path: "/", icon: LayoutDashboard },
-  { name: "Products", path: "/products", icon: Package },
-  { name: "Leads & CRM", path: "/leads", icon: Users },
-  { name: "Blog Management", path: "/blogs", icon: FileText },
-  { name: "Analytics", path: "/analytics", icon: ChartNoAxesCombined },
-  { name: "Website Settings", path: "/settings", icon: Settings },
+  { name: "Dashboard", path: "/admin", icon: LayoutDashboard },
+  { name: "Products", path: "/admin/products", icon: Package },
+  { name: "Leads & CRM", path: "/admin/leads", icon: Users },
+  { name: "Blog Management", path: "/admin/blogs", icon: FileText },
+  { name: "Analytics", path: "/admin/analytics", icon: ChartNoAxesCombined },
+  { name: "Website Settings", path: "/admin/settings", icon: Settings },
 ];
 
 export default function Sidebar({
@@ -41,7 +40,7 @@ export default function Sidebar({
       ? [
           {
             name: "User Management",
-            path: "/users",
+            path: "/admin/users",
             icon: ShieldCheck,
           },
         ]
@@ -77,7 +76,7 @@ export default function Sidebar({
           <NavLink
             key={path}
             to={path}
-            end={path === "/"}
+            end={path === "/admin"}
             className={({ isActive }) =>
               `side-link ${isActive ? "side-link-active" : ""}`
             }

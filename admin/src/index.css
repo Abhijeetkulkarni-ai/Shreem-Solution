@@ -8,7 +8,7 @@
   /* ---------------------------------------
      01. BRAND COLORS
   --------------------------------------- */
-
+   background: #ffffff;
   --color-primary: #0e6b66;
   --color-primary-hover: #084f4b;
   --color-primary-light: #eaf2ef;
@@ -656,6 +656,7 @@ button {
 .admin-main {
   min-height: 100vh;
   margin-left: 255px;
+  background: var(--color-background);
 }
 
 .topbar {

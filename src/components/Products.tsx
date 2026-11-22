@@ -19,24 +19,18 @@ interface DisplayProduct {
   title: string;
   description: string;
   image: string;
-}
-
-interface CategorySection {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  product: DisplayProduct;
+  categoryName: string;
+  categorySlug: string;
 }
 
 interface HomepageProductsData {
-  categories: CategorySection[];
+  products: DisplayProduct[];
 }
 
 const PRODUCTS_CACHE_TTL = 5 * 60 * 1000;
 
 export default function Products() {
-  const [categories, setCategories] = useState<CategorySection[]>([]);
+  const [products, setProducts] = useState<DisplayProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -49,7 +43,7 @@ export default function Products() {
 
       try {
         const result = await cachedFetch<HomepageProductsData>(
-          `${CACHE_KEYS.products}:homepage`,
+          `${CACHE_KEYS.products}:homepage:featured-v2`,
           async () => {
             const [
               { data: categoryData, error: categoryError },
@@ -74,19 +68,26 @@ export default function Products() {
                   sort_order
                 `)
                 .eq("status", "published")
-                .order("sort_order", { ascending: true }),
+                .eq("is_featured", true)
+                .order("sort_order", { ascending: true })
+                .limit(4),
             ]);
 
             if (categoryError) throw categoryError;
             if (productError) throw productError;
 
             if (!categoryData?.length || !productData?.length) {
-              return { categories: [] };
+              return { products: [] };
             }
 
-            const productIds = productData.map(
-              (product) => product.id
+            const categoriesById = new Map<string, ProductCategory>(
+              (categoryData as ProductCategory[]).map((category) => [
+                category.id,
+                category,
+              ])
             );
+
+            const productIds = productData.map((product) => product.id);
 
             const { data: imageData, error: imageError } =
               await supabase
@@ -116,13 +117,14 @@ export default function Products() {
               imagesByProduct.set(image.product_id, existing);
             });
 
-            const productsByCategory = new Map<
-              string,
-              DisplayProduct[]
-            >();
+            const featuredProducts: DisplayProduct[] = [];
 
             productData.forEach((product) => {
               if (!product.category_id) return;
+
+              const category = categoriesById.get(product.category_id);
+
+              if (!category) return;
 
               const productImages =
                 imagesByProduct.get(product.id) ?? [];
@@ -139,7 +141,7 @@ export default function Products() {
 
               if (!image) return;
 
-              const displayProduct: DisplayProduct = {
+              featuredProducts.push({
                 id: product.id,
                 slug: product.slug,
                 title: product.name,
@@ -148,47 +150,20 @@ export default function Products() {
                   product.description ||
                   "Contact us for more information about this product.",
                 image,
-              };
-
-              const existing =
-                productsByCategory.get(product.category_id) ?? [];
-
-              existing.push(displayProduct);
-              productsByCategory.set(
-                product.category_id,
-                existing
-              );
+                categoryName: category.name,
+                categorySlug: category.slug,
+              });
             });
 
-            const categorySections: CategorySection[] =
-              categoryData
-                .map((category: ProductCategory) => {
-                  const selectedProduct =
-                    productsByCategory.get(category.id)?.[0];
-
-                  if (!selectedProduct) return null;
-
-                  return {
-                    id: category.id,
-                    name: category.name,
-                    slug: category.slug,
-                    description: category.description,
-                    product: selectedProduct,
-                  };
-                })
-                .filter(
-                  (category): category is CategorySection =>
-                    category !== null
-                )
-                .slice(0, 4);
-
-            return { categories: categorySections };
+            return {
+              products: featuredProducts,
+            };
           },
           PRODUCTS_CACHE_TTL
         );
 
         if (active) {
-          setCategories(result.categories);
+          setProducts(result.products);
         }
       } catch (err) {
         console.error("Products loading error:", err);
@@ -249,7 +224,7 @@ export default function Products() {
           </div>
         )}
 
-        {!loading && !error && categories.length === 0 && (
+        {!loading && !error && products.length === 0 && (
           <div className="products-track">
             <p>
               Our product catalogue is being updated.
@@ -258,23 +233,23 @@ export default function Products() {
           </div>
         )}
 
-        {!loading && !error && categories.length > 0 && (
+        {!loading && !error && products.length > 0 && (
           <div className="product-category-grid">
-            {categories.map((category, index) => (
+            {products.map((product, index) => (
               <article
                 className="product-category-card"
-                key={category.id}
+                key={product.id}
               >
                 <Link
                   to={`/products?category=${encodeURIComponent(
-                    category.slug
+                    product.categorySlug
                   )}`}
                   className="product-category-image"
-                  aria-label={`Explore ${category.name}`}
+                  aria-label={`Explore ${product.title}`}
                 >
                   <img
-                    src={category.product.image}
-                    alt={category.product.title}
+                    src={product.image}
+                    alt={product.title}
                     loading="lazy"
                   />
 
@@ -289,20 +264,18 @@ export default function Products() {
 
                 <div className="product-category-card-content">
                   <span className="product-category-label">
-                    CATEGORY {String(index + 1).padStart(2, "0")}
+                    {product.categoryName}
                   </span>
 
-                  <h3>{category.name}</h3>
+                  <h3>{product.title}</h3>
 
-                  <p>{category.product.title}</p>
+                  <p>{product.description}</p>
 
                   <Link
-                    to={`/products?category=${encodeURIComponent(
-                      category.slug
-                    )}`}
+                    to={`/products/${product.slug}`}
                     className="product-category-link"
                   >
-                    EXPLORE CATEGORY
+                    EXPLORE PRODUCT
                     <ArrowRight size={14} />
                   </Link>
                 </div>

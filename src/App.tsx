@@ -3,6 +3,7 @@ import {
   BrowserRouter,
   Routes,
   Route,
+  Outlet,
 } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
@@ -28,6 +29,7 @@ import BlogPost from "./pages/BlogPost";
 import VisitorTracker from "./components/VisitorTracker";
 import ScrollToTop from "./components/ScrollToTop";
 
+import AdminApp from "../admin/src/App";
 
 function HomePage() {
   return (
@@ -47,49 +49,66 @@ function HomePage() {
   );
 }
 
+function PublicLayout() {
+  return (
+    <>
+      <Navbar />
+      <VisitorTracker />
+
+      <Outlet />
+
+      <Footer />
+    </>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <Navbar />
-      <VisitorTracker />
 
       <Routes>
-        {/* Homepage */}
-        <Route path="/" element={<HomePage />} />
+        {/* Admin application */}
+        <Route path="/admin/*" element={<AdminApp />} />
 
-        {/* Products */}
-        <Route path="/products" element={<ProductsPage />} />
-        <Route path="/products/:slug" element={<ProductDetails />} />
+        {/* Public website */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
 
-        {/* Blog */}
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/blog/:slug" element={<BlogPost />} />
+          {/* Products */}
+          <Route path="/products" element={<ProductsPage />} />
+          <Route
+            path="/products/:slug"
+            element={<ProductDetails />}
+          />
 
-        {/* Legal Pages */}
-        <Route
-          path="/terms-and-conditions"
-          element={<TermsAndConditions />}
-        />
+          {/* Blog */}
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
 
-        <Route
-          path="/privacy-policy"
-          element={<PrivacyPolicy />}
-        />
+          {/* Legal Pages */}
+          <Route
+            path="/terms-and-conditions"
+            element={<TermsAndConditions />}
+          />
 
-        {/* 404 Page */}
-        <Route
-          path="*"
-          element={
-            <main className="product-detail-state">
-              <h1>Page not found</h1>
-              <a href="/">Back to homepage</a>
-            </main>
-          }
-        />
+          <Route
+            path="/privacy-policy"
+            element={<PrivacyPolicy />}
+          />
+
+          {/* 404 Page */}
+          <Route
+            path="*"
+            element={
+              <main className="product-detail-state">
+                <h1>Page not found</h1>
+                <a href="/">Back to homepage</a>
+              </main>
+            }
+          />
+        </Route>
       </Routes>
-
-      <Footer />
     </BrowserRouter>
   );
 }

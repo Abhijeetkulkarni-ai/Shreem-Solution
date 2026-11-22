@@ -81,25 +81,39 @@ export default function OurCommitment() {
             </div> */}
           </div>
 
-          <div className="founders-content">
-            <div className="founders-eyebrow">
-              <span /> LEADERSHIP & VISION
-            </div>
-            <h3>
-              Behind every
-              <br />
-              <span>promise is a person.</span>
-            </h3>
-            <p>
-              We believe strong businesses are built on trust,
-              relationships and personal commitment. Every
-              connection reflects our dedication to meaningful
-              partnerships.
-            </p>
-            <a href="#contact" className="founders-link">
-              MEET OUR TEAM <ArrowUpRight size={17} />
-            </a>
-          </div>
+        
+<div className="founders-content">
+  <div className="founders-eyebrow">
+    <span /> LEADERSHIP & VISION
+  </div>
+
+  <h3>
+    Behind every
+    <br />
+    <span>promise is a person.</span>
+  </h3>
+
+  <div className="founder-profile">
+    <h4>Mukesh Nagar</h4>
+    <span className="founder-designation">
+      FOUNDER · SHREEM SOLUTION
+    </span>
+  </div>
+
+  <p>
+    As the Founder of Shreem Solution, Mukesh Nagar
+    leads the company's vision of building meaningful
+    business relationships through reliable global trade
+    solutions. His focus is on trust, transparent
+    communication and creating lasting partnerships
+    between businesses across markets.
+  </p>
+
+  <a href="#contact" className="founders-link">
+    CONNECT WITH OUR TEAM <ArrowUpRight size={17} />
+  </a>
+</div>
+
         </div>
 
         <div className="commitment-grid">
