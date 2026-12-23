@@ -1,6 +1,10 @@
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Menu,
+  X,
+} from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const navLinks = [
@@ -107,64 +111,78 @@ export default function Navbar() {
   }, [isHomePage, location.hash, location.pathname]);
 
   return (
-    <header className={`navbar ${scrolled ? "navbar-scrolled" : ""}`}>
-      <Link to="/" className="brand" onClick={closeMenu}>
-        <img
-          src="/images/shreem-logo.png"
-          alt="SHREEM SOLUTION"
-          className="brand-logo"
-        />
-        <span className="brand-name">SHREEM SOLUTION</span>
-      </Link>
+    <>
+      <header className={`navbar ${scrolled ? "navbar-scrolled" : ""}`}>
+        <Link to="/" className="brand" onClick={closeMenu}>
+          <img
+            src="/images/shreem-logo.png"
+            alt="SHREEM SOLUTION"
+            className="brand-logo"
+          />
+          <span className="brand-name">SHREEM SOLUTION</span>
+        </Link>
 
-      <nav
-        className={`nav-links ${menuOpen ? "nav-links-open" : ""}`}
-        id="primary-navigation"
-        aria-label="Main navigation"
-      >
-        {navLinks.map((link) => {
-          const sectionId = link.href.slice(1);
+        <nav
+          className={`nav-links ${menuOpen ? "nav-links-open" : ""}`}
+          id="primary-navigation"
+          aria-label="Main navigation"
+        >
+          {navLinks.map((link) => {
+            const sectionId = link.href.slice(1);
 
-          const isActive =
-            (link.label === "Products" && isProductsPage) ||
-            (isHomePage && activeSection === sectionId);
+            const isActive =
+              (link.label === "Products" && isProductsPage) ||
+              (isHomePage && activeSection === sectionId);
 
-          return (
-            <a
-              key={link.href}
-              href={
-                link.label === "Products"
-                  ? "/products"
-                  : isHomePage
-                    ? link.href
-                    : `/${link.href}`
-              }
-              className={isActive ? "active" : ""}
-              onClick={(event) => {
-                event.preventDefault();
+            return (
+              <a
+                key={link.href}
+                href={
+                  link.label === "Products"
+                    ? "/products"
+                    : isHomePage
+                      ? link.href
+                      : `/${link.href}`
+                }
+                className={isActive ? "active" : ""}
+                onClick={(event) => {
+                  event.preventDefault();
 
-                if (link.label === "Products") {
-                  closeMenu();
+                  if (link.label === "Products") {
+                    closeMenu();
 
-                  if (!isProductsPage) {
-                    navigate("/products");
+                    if (!isProductsPage) {
+                      navigate("/products");
+                    }
+
+                    return;
                   }
 
-                  return;
-                }
+                  navigateToSection(link.href);
+                }}
+                aria-current={isActive ? "location" : undefined}
+              >
+                {link.label}
+              </a>
+            );
+          })}
 
-                navigateToSection(link.href);
-              }}
-              aria-current={isActive ? "location" : undefined}
-            >
-              {link.label}
-            </a>
-          );
-        })}
+          <a
+            href={isHomePage ? "#contact" : "/#contact"}
+            className="nav-mobile-cta"
+            onClick={(event) => {
+              event.preventDefault();
+              navigateToSection("#contact");
+            }}
+          >
+            LET'S CONNECT
+            <ArrowUpRight size={16} />
+          </a>
+        </nav>
 
         <a
           href={isHomePage ? "#contact" : "/#contact"}
-          className="nav-mobile-cta"
+          className="nav-cta"
           onClick={(event) => {
             event.preventDefault();
             navigateToSection("#contact");
@@ -173,30 +191,18 @@ export default function Navbar() {
           LET'S CONNECT
           <ArrowUpRight size={16} />
         </a>
-      </nav>
 
-      <a
-        href={isHomePage ? "#contact" : "/#contact"}
-        className="nav-cta"
-        onClick={(event) => {
-          event.preventDefault();
-          navigateToSection("#contact");
-        }}
-      >
-        LET'S CONNECT
-        <ArrowUpRight size={16} />
-      </a>
-
-      <button
-        type="button"
-        className="menu-toggle"
-        onClick={() => setMenuOpen((open) => !open)}
-        aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-        aria-expanded={menuOpen}
-        aria-controls="primary-navigation"
-      >
-        {menuOpen ? <X size={25} /> : <Menu size={25} />}
-      </button>
-    </header>
+        <button
+          type="button"
+          className="menu-toggle"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+        >
+          {menuOpen ? <X size={25} /> : <Menu size={25} />}
+        </button>
+      </header>
+    </>
   );
 }

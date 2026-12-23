@@ -1,0 +1,514 @@
+
+/* =========================================
+   HERO — SHREEM SOLUTIONS
+========================================= */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: calc(100svh - 86px);
+  height: calc(100svh - 86px);
+
+  padding: clamp(40px, 7vh, 80px) 5% 35px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* =========================================
+   VIDEO BACKGROUND
+========================================= */
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  pointer-events: none;
+}
+
+/* DESKTOP GRADIENT */
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--background) 0%,
+      rgba(244, 237, 225, 0.96) 18%,
+      rgba(244, 237, 225, 0.82) 38%,
+      rgba(244, 237, 225, 0.40) 65%,
+      rgba(244, 237, 225, 0.12) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(244, 237, 225, 0.78) 0%,
+      transparent 35%
+    );
+
+  pointer-events: none;
+}
+
+/* =========================================
+   HERO CONTENT
+========================================= */
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+
+  width: 65%;
+  max-width: 850px;
+}
+
+/* EYEBROW */
+
+.eyebrow {
+  color: var(--blue);
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 500;
+  margin-bottom: clamp(12px, 2vh, 20px);
+  letter-spacing: 0.04em;
+}
+
+.hero-eyebrow {
+  display: block;
+}
+
+/* HEADING */
+
+.hero h1 {
+  margin: 0;
+
+  font-family: var(--serif);
+  font-size: clamp(54px, 6.5vw, 96px);
+  line-height: 0.98;
+  font-weight: 400;
+  letter-spacing: -2.5px;
+  text-wrap: balance;
+}
+
+.hero h1 span {
+  color: var(--blue);
+  font-style: italic;
+}
+
+/* DESCRIPTION */
+
+.hero-description {
+  max-width: 470px;
+  margin-top: clamp(15px, 2.5vh, 23px);
+
+  color: var(--muted);
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.7;
+}
+
+/* ACTIONS */
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: clamp(18px, 3vh, 28px);
+  flex-wrap: wrap;
+}
+
+.button {
+  min-height: 48px;
+  padding: 0 23px;
+}
+
+.button-primary {
+  color: white;
+  background: var(--blue);
+}
+
+.button-outline {
+  border: 1px solid #666;
+  color: var(--black);
+  background: transparent;
+}
+
+.button-outline:hover {
+  background: var(--black);
+  color: white;
+}
+
+/* =========================================
+   TRUST STRIP
+========================================= */
+
+.hero-trust {
+  display: flex;
+  align-items: center;
+
+  width: fit-content;
+  max-width: 100%;
+  margin-top: clamp(18px, 3vh, 26px);
+
+  border: 1px solid var(--border);
+  background: rgba(244, 237, 225, 0.82);
+}
+
+.hero-trust > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 11px 14px;
+  border-right: 1px solid var(--border);
+}
+
+.hero-trust > div:last-child {
+  border-right: none;
+}
+
+.hero-trust svg {
+  width: 21px;
+  color: var(--black);
+  flex-shrink: 0;
+}
+
+.hero-trust span {
+  display: flex;
+  flex-direction: column;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.hero-trust small {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+}
+
+/* =========================================
+   HERO STAMP
+========================================= */
+
+.hero-stamp {
+  position: absolute;
+  right: 7%;
+  bottom: 35px;
+  z-index: 2;
+
+  width: 95px;
+  height: 95px;
+
+  border: 3px double #ef543b;
+  border-radius: 50%;
+
+  color: #ef543b;
+  background: rgba(244, 237, 225, 0.75);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  transform: rotate(-12deg);
+  font-family: var(--serif);
+  text-align: center;
+  gap: 4px;
+}
+
+.hero-stamp span {
+  font-size: 8px;
+}
+
+.hero-stamp strong {
+  font-size: 12px;
+}
+
+.hero-stamp small {
+  font-size: 7px;
+}
+
+/* =========================================
+   LAPTOP HEIGHT ADJUSTMENT
+========================================= */
+
+@media (max-height: 800px) and (min-width: 901px) {
+  .hero {
+    min-height: 620px;
+    height: auto;
+    padding-top: 35px;
+    padding-bottom: 25px;
+  }
+
+  .hero h1 {
+    font-size: clamp(54px, 5.8vw, 76px);
+  }
+
+  .hero-description {
+    margin-top: 15px;
+  }
+
+  .hero-actions {
+    margin-top: 18px;
+  }
+
+  .hero-trust {
+    margin-top: 18px;
+  }
+
+  .hero-trust > div {
+    padding: 9px 12px;
+  }
+
+  .hero-stamp {
+    width: 82px;
+    height: 82px;
+    bottom: 22px;
+  }
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 900px) {
+  .hero {
+    height: auto;
+    min-height: calc(100svh - 76px);
+    padding: 65px 6% 45px;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 650px;
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 9vw, 76px);
+    letter-spacing: -2px;
+  }
+
+  .hero-video {
+    object-position: 60% center;
+  }
+
+  .hero::before {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(244, 237, 225, 0.96) 0%,
+        rgba(244, 237, 225, 0.84) 45%,
+        rgba(244, 237, 225, 0.38) 100%
+      ),
+      linear-gradient(
+        0deg,
+        var(--background) 0%,
+        transparent 45%
+      );
+  }
+
+  .hero-stamp {
+    display: none;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 560px) {
+  .hero {
+    height: auto;
+    min-height: 100svh;
+    padding: 55px 6% 0px;
+    align-items: center;
+  }
+
+  .hero-video {
+    z-index: 0;
+    object-position: 12% from-top;
+  }
+
+  /* FULL VIDEO GRADIENT OVERLAY */
+
+  .hero::before {
+    z-index: 1;
+    background: linear-gradient(
+      180deg,
+      rgba(244, 237, 225, 0.88) 0%,
+      rgba(244, 237, 225, 0.88) 25%,
+      rgba(244, 237, 225, 0.85) 60%,
+      rgba(244, 237, 225, 0.696) 100%
+    );
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 {
+    font-size: clamp(43px, 12vw, 60px);
+    line-height: 1.02;
+    letter-spacing: -1.8px;
+  }
+
+  .hero-description {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .hero-actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .button {
+    min-height: 46px;
+    padding: 0 18px;
+    font-size: 11px;
+  }
+
+  /* MOBILE TRUST — ONE ITEM PER ROW */
+
+  .hero-trust {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 22px;
+    border: none;
+    background: transparent;
+  }
+
+  .hero-trust > div {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 7px 4px;
+    border: none;
+    background: transparent;
+    text-align: left;
+  }
+
+  .hero-trust > div:last-child {
+    border: none;
+  }
+
+  .hero-trust svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .hero-trust span {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 10px;
+  }
+
+  .hero-trust small {
+    font-size: 9px;
+  }
+}
+
+/* =========================================
+   SMALL PHONES
+========================================= */
+
+@media (max-width: 380px) {
+  .hero {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 11vw, 48px);
+  }
+
+  .hero-actions {
+    gap: 8px;
+  }
+
+  .button {
+    padding: 0 13px;
+    font-size: 10px;
+  }
+
+  .hero-trust {
+    margin-top: 18px;
+  }
+
+  .hero-trust > div {
+    min-height: 44px;
+  }
+}
+
+/* =========================================
+   LANDSCAPE PHONES
+========================================= */
+
+@media (max-height: 500px) and (max-width: 900px) and (orientation: landscape) {
+  .hero {
+    min-height: auto;
+    padding-top: 35px;
+    padding-bottom: 35px;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 6vw, 54px);
+  }
+
+  .hero-description {
+    margin-top: 12px;
+  }
+
+  .hero-actions {
+    margin-top: 15px;
+  }
+
+  .hero-trust {
+    margin-top: 15px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video {
+    display: none;
+  }
+}

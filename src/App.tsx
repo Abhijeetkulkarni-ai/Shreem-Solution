@@ -19,7 +19,7 @@ import FAQ from "./components/FAQ";
 import Contact from "./components/Contact";
 import Blog from "./components/Blog";
 import Footer from "./components/Footer";
-
+import { LanguageProvider } from "./contexts/LanguageContext";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ProductsPage from "./pages/ProductsPage";
@@ -51,14 +51,12 @@ function HomePage() {
 
 function PublicLayout() {
   return (
-    <>
+    <LanguageProvider>
       <Navbar />
       <VisitorTracker />
-
       <Outlet />
-
       <Footer />
-    </>
+    </LanguageProvider>
   );
 }
 

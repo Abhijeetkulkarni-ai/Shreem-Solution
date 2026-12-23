@@ -1,0 +1,402 @@
+
+/* =========================================
+   SHREEM SOLUTIONS LANGUAGE SELECTOR
+   Responsive: Desktop • Tablet • Mobile
+========================================= */
+
+.google-translate-floating {
+  position: fixed !important;
+  top: auto !important;
+  right: 18px !important;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 2147483000 !important;
+
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+
+  padding: 9px 14px;
+  background: var(--background);
+  color: #244d3b;
+  border: 1px solid #e5e5e5;
+  border-radius: 30px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+}
+
+.language-open-button {
+  border: none;
+  background: transparent;
+  color: #244d3b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* Google Translate background widget */
+
+#google_translate_element {
+  position: static !important;
+  width: auto !important;
+  max-width: 100%;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+#google_translate_element .goog-te-combo {
+  display: none !important;
+}
+
+#google_translate_element .goog-te-gadget {
+  font-family: inherit !important;
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  color: #244d3b !important;
+}
+
+#google_translate_element .goog-logo-link {
+  display: inline-block !important;
+  font-size: 10px !important;
+}
+
+/* =========================================
+   FULL-SCREEN LANGUAGE DIALOG
+========================================= */
+
+.language-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+
+  background: rgba(10, 20, 15, 0.55);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.language-dialog {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  padding: 42px clamp(20px, 5vw, 72px);
+  padding-top: max(42px, env(safe-area-inset-top));
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+
+  overflow: hidden;
+  box-sizing: border-box;
+
+  background: var(--background);
+  color: #183d2c;
+}
+
+/* Header */
+
+.language-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 28px;
+}
+
+.language-dialog-eyebrow {
+  color: #668573;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 2px;
+}
+
+.language-dialog-header h2 {
+  margin: 10px 0 7px;
+  color: #183d2c;
+  font-size: clamp(26px, 4vw, 42px);
+  font-weight: 750;
+  letter-spacing: -1.2px;
+}
+
+.language-dialog-header p {
+  margin: 0;
+  color: #77847c;
+  font-size: 14px;
+}
+
+.language-close-button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  border: 1px solid #e7ece8;
+  border-radius: 50%;
+  background: #f7f9f7;
+  color: #244d3b;
+  cursor: pointer;
+}
+
+/* Search */
+
+.language-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  max-width: 1100px;
+  min-height: 54px;
+  margin: 0 auto 18px;
+  padding: 0 17px;
+
+  border: 1px solid #e4eae5;
+  border-radius: 12px;
+  background: #f8faf8;
+  color: #668573;
+  box-sizing: border-box;
+}
+
+.language-search input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #183d2c;
+  font: inherit;
+  font-size: 15px;
+}
+
+.language-dialog-count {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 12px;
+
+  color: #849188;
+  font-size: 12px;
+}
+
+/* Language list */
+
+.language-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.language-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 54px;
+  padding: 12px 16px;
+
+  border: 1px solid #e9eeea;
+  border-radius: 10px;
+  background: #fff;
+  color: #344b3c;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.language-option:hover {
+  background: #f4f8f4;
+  border-color: #b9cdbd;
+}
+
+.language-option.active {
+  background: #edf5ee;
+  border-color: #527642;
+  color: #244d3b;
+}
+
+.language-option.active svg {
+  flex-shrink: 0;
+  color: #527642;
+}
+
+.language-empty {
+  grid-column: 1 / -1;
+  padding: 35px 15px;
+  color: #849188;
+  text-align: center;
+}
+
+.language-dialog-footer {
+  width: 100%;
+  max-width: 1100px;
+  margin: 18px auto 0;
+  padding-top: 14px;
+
+  border-top: 1px solid #edf0ed;
+  color: #849188;
+  font-size: 11px;
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 900px) {
+  .language-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .language-dialog {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .google-translate-floating {
+    right: 12px !important;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 8px 11px;
+    gap: 7px;
+  }
+
+  .language-open-button {
+    font-size: 12px;
+  }
+
+  .language-dialog {
+    padding: 25px 17px;
+    padding-top: max(25px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .language-dialog-header {
+    margin-bottom: 22px;
+  }
+
+  .language-dialog-header h2 {
+    font-size: 27px;
+    letter-spacing: -0.7px;
+  }
+
+  .language-dialog-header p {
+    max-width: 240px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .language-close-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .language-search {
+    min-height: 50px;
+  }
+
+  .language-search input {
+    height: 46px;
+    font-size: 14px;
+  }
+
+  .language-options {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .language-option {
+    min-height: 51px;
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+}
+
+/* Small phones */
+
+@media (max-width: 360px) {
+  .google-translate-floating {
+    right: 8px !important;
+  }
+
+  .language-dialog {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .language-dialog-header h2 {
+    font-size: 24px;
+  }
+}
+
+/* Landscape phones */
+
+@media (max-height: 450px) and (orientation: landscape) {
+  .google-translate-floating {
+    bottom: 24px !important;
+    right: 10px !important;
+  }
+}
+
+/* =========================================
+   GOOGLE TRANSLATE BANNER
+   Keep banner at the bottom
+========================================= */
+
+iframe.VIpgJd-ZVi9od-ORHb-OEVmcd.skiptranslate {
+  position: fixed !important;
+  top: auto !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 2147483647 !important;
+}
+
+/* Prevent Google from pushing the website down */
+
+html,
+body {
+  top: 0 !important;
+  margin-top: 0 !important;
+}
+
+body {
+  position: relative;
+}
+
+/* Keep website navigation at the top */
+
+.navbar {
+  top: 0 !important;
+  z-index: 10000 !important;
+}
