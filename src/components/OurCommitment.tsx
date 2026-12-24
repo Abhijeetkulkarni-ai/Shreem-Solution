@@ -1,61 +1,35 @@
+import { ArrowUpRight } from "lucide-react";
 
-import {
-  ArrowUpRight,
-  ShieldCheck,
-  Handshake,
-  Target,
-  Compass,
-} from "lucide-react";
-
-const commitments = [
-  {
-    number: "01",
-    title: "Quality First",
-    description: "Reliable sourcing and quality-focused trade solutions.",
-    icon: ShieldCheck,
-  },
-  {
-    number: "02",
-    title: "Trust & Transparency",
-    description: "Honest communication and dependable coordination.",
-    icon: Handshake,
-  },
-  {
-    number: "03",
-    title: "Customer Focus",
-    description: "Practical solutions built around your business needs.",
-    icon: Target,
-  },
-  {
-    number: "04",
-    title: "Long-term Partnerships",
-    description: "Building relationships that create lasting value.",
-    icon: Compass,
-  },
-];
 
 const founders = [
-  {
-    name: "Mukesh Nagar",
-    designation: "FOUNDER",
-    image: "/images/founder.png",
-    description:
-      "As the Founder of Shreem Solution, Mukesh Nagar leads the company's vision of building meaningful business relationships through reliable global trade solutions. His focus is on trust, transparent communication and creating lasting partnerships between businesses across markets.",
-  },
 
   {
     name: "Meera Makwana",
     designation: "CHIEF EXECUTIVE OFFICER",
     image: "/images/MEERA-MAKWANA.jpeg",
     description:
-      "Supports operational excellence, customer relationships and the delivery of dependable international trade solutions.",
+      "Leads the company's vision and overall strategy, driving sustainable growth, operational excellence and dependable international trade solutions.",
   },
   {
     name: "Parth Gaud",
     designation: "INTERNATIONAL BUSINESS MANAGER",
-    image: "/images/Parth-gaud.jpeg",
+    image: "/images/Parth-gaud.png",
     description:
-      "Contributes to the company's strategic direction, business development and the growth of long-term relationships with global business partners.",
+      "Manages global business development, identifies new markets and builds lasting relationships with international buyers, suppliers and partners.",
+  },
+  {
+    name: "Nagma Sameer",
+    designation: "SALES & MARKETING HEAD",
+    image: "/images/NagmaSameer.jpeg",
+    description:
+      "Leads sales and marketing strategy, strengthening the brand, opening new market opportunities and building lasting customer relationships across global markets.",
+  },
+  {
+    name: "Abhijeet Kulkarni",
+    designation: "HEAD – TECHNOLOGY & INNOVATION",
+    image: "https://media.licdn.com/dms/image/v2/D4D03AQGssNDJqdczMw/profile-displayphoto-scale_400_400/B4DaBXRXOTJgAg-/0/1788170568257?e=1799884800&v=beta&t=NoOrdB8D7D1O7DAPari0tkPa6tNVKZVH4hBUlSb4rRU",
+    description:
+      "Drives technology and innovation across the company, turning fresh ideas into smart, secure digital solutions that keep global trade moving seamlessly.",
   },
 ];
 
@@ -63,42 +37,7 @@ export default function OurCommitment() {
   return (
     <section className="commitment-section" id="commitment">
       <div className="commitment-inner">
-
-        {/* TOP LINE */}
-        <div className="commitment-topline">
-          <span>04 / OUR PHILOSOPHY</span>
-          <span>BUILT ON TRUST. DRIVEN BY COMMITMENT.</span>
-        </div>
-
-        {/* COMMITMENT INTRO */}
-        <div className="commitment-hero">
-          <div>
-            <div className="commitment-eyebrow">
-              <span /> OUR SUCCESS. OUR COMMITMENT.
-            </div>
-
-            <h2>
-              Your success
-              <br />
-              is <span>our commitment.</span>
-            </h2>
-          </div>
-
-          <div className="commitment-intro">
-            <p>
-              Global trade is built on trust, consistency and
-              meaningful business relationships.
-            </p>
-
-            <a href="#contact" className="commitment-link">
-              LET'S PARTNER <ArrowUpRight size={17} />
-            </a>
-          </div>
-        </div>
-
-        {/* LEADERSHIP SECTION */}
         <div className="founders-section">
-
           <div className="founders-heading">
             <div className="founders-eyebrow">
               <span /> LEADERSHIP & VISION
@@ -120,12 +59,7 @@ export default function OurCommitment() {
             {founders.map((person, index) => (
               <article className="founder-card" key={person.name}>
                 <div className="founder-card-image">
-                  <img
-                    src={person.image}
-                    alt={person.name}
-                    loading="lazy"
-                  />
-
+                  <img src={person.image} alt={person.name} loading="lazy" />
                   <span>0{index + 1}</span>
                 </div>
 
@@ -147,42 +81,6 @@ export default function OurCommitment() {
             ))}
           </div>
         </div>
-
-        {/* COMMITMENT CARDS */}
-        <div className="commitment-grid">
-          {commitments.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <article className="commitment-card" key={item.number}>
-                <div className="commitment-card-top">
-                  <span>{item.number} / 04</span>
-                  <Icon size={22} strokeWidth={1.5} />
-                </div>
-
-                <div className="commitment-card-content">
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </div>
-
-                <div className="commitment-card-bottom">
-                  <span>OUR COMMITMENT</span>
-
-                  <span className="commitment-card-arrow">
-                    <ArrowUpRight size={17} />
-                  </span>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {/* BOTTOM LINE */}
-        <div className="commitment-bottomline">
-          <span>SHREEM SOLUTION / BEYOND EVERY BORDER.</span>
-          <span>BUILT FOR BUSINESS. COMMITTED TO GROWTH.</span>
-        </div>
-
       </div>
     </section>
   );

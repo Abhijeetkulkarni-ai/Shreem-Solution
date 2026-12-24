@@ -62,8 +62,8 @@ export default function FAQ() {
 
   return (
     <section className="faq-section" id="faq">
-      <div className="faq-topline">
-        <span>07 / FREQUENTLY ASKED QUESTIONS</span>
+      <div className="contact-topline">
+        <span>FREQUENTLY ASKED QUESTIONS</span>
         <span>CLARITY BEFORE COMMITMENT.</span>
       </div>
 

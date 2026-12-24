@@ -126,7 +126,7 @@ export default function Contact() {
 
       {/* TOPLINE */}
       <div className="contact-topline">
-        <span>05 / CONTACT</span>
+        <span>CONTACT</span>
         <span>LET'S TALK BUSINESS.</span>
       </div>
 

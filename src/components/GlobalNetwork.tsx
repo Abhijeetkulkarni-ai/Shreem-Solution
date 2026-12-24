@@ -1,203 +1,108 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import "../styles/GlobalNetwork.css";
 
-import {
-  ArrowUpRight,
-  Globe2,
-  MapPin,
-  MoveUpRight,
-} from "lucide-react";
+// Longitude/latitude to map coordinates
+const point = (lon: number, lat: number) => [(lon + 180) * 2, (80 - lat) * 2];
+const shape = (coords: number[][]) =>
+  "M" + coords.map(([lon, lat]) => point(lon, lat).join(" ")).join("L") + "Z";
 
-const networkRegions = [
-  {
-    number: "01",
-    name: "Asia Pacific",
-    detail: "Strategic sourcing & supply",
-    position: "asia",
-  },
-  {
-    number: "02",
-    name: "Middle East",
-    detail: "Trade routes & distribution",
-    position: "middle-east",
-  },
-  {
-    number: "03",
-    name: "Europe",
-    detail: "International market access",
-    position: "europe",
-  },
-  {
-    number: "04",
-    name: "Africa",
-    detail: "Emerging trade opportunities",
-    position: "africa",
-  },
+// Simplified continent outlines
+const land = [
+  [[-168,66],[-140,70],[-95,72],[-60,60],[-55,48],[-75,38],[-80,26],[-97,27],[-97,18],[-83,9],[-105,20],[-125,40],[-135,58],[-165,55]],
+  [[-80,9],[-60,11],[-35,-6],[-40,-22],[-58,-38],[-70,-55],[-75,-45],[-70,-18],[-81,-5]],
+  [[-10,36],[-10,44],[-2,48],[8,58],[5,62],[25,71],[60,70],[100,76],[140,73],[180,66],[160,60],[140,55],[130,42],[122,30],[108,20],[105,9],[98,8],[92,22],[80,8],[72,20],[57,25],[60,22],[44,12],[35,30],[27,37],[15,40],[3,43]],
+  [[-17,15],[-10,30],[10,37],[32,31],[43,12],[51,12],[40,-5],[35,-25],[20,-35],[12,-17],[8,4],[-8,5]],
+  [[114,-22],[130,-12],[142,-11],[153,-26],[147,-39],[130,-32],[115,-34]],
+  [[-55,60],[-42,60],[-20,70],[-20,80],[-60,78]],
+].map(shape).join("");
+
+const home = point(72.87, 19.08); // Mumbai
+
+const regions = [
+  { name: "Asia Pacific", detail: "Strategic sourcing and supply", at: point(103.8, 1.3) },
+  { name: "Middle East", detail: "Trade routes and distribution", at: point(55.3, 25.2) },
+  { name: "Europe", detail: "International market access", at: point(4.5, 51.9) },
+  { name: "Africa", detail: "Emerging trade opportunities", at: point(36.8, -1.3) },
 ];
 
 export default function GlobalNetwork() {
+  const [active, setActive] = useState(regions[0].name);
+
+  const ref = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  const next = () => {
+    const index = regions.findIndex((region) => region.name === active);
+    setActive(regions[(index + 1) % regions.length].name);
+  };
+
+  // Start the entrance animation when the section scrolls into view
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="global-network-section" id="network">
-      <div className="global-network-inner">
-        <div className="network-topline">
-          <span>03 / OUR GLOBAL REACH</span>
-          <span>CONNECTING MARKETS. CREATING OPPORTUNITIES.</span>
-        </div>
-
-        <div className="network-layout">
-          <div className="network-content">
-            <div className="network-eyebrow">
-              <span className="network-eyebrow-line" />
-              BEYOND BORDERS
-            </div>
-
-            <h2>
-              One network.
-              <br />
-              <span>Global possibilities.</span>
-            </h2>
-
-            <p className="network-description">
-              We connect businesses with the right suppliers, buyers and
-              opportunities across international markets — making global
-              trade more accessible, coordinated and dependable.
-            </p>
-
-            <a href="#contact" className="network-cta">
-              <span>EXPLORE BUSINESS OPPORTUNITIES</span>
-              <ArrowUpRight size={18} />
+    <section ref={ref} className={visible ? "gn is-visible" : "gn"} id="network" aria-labelledby="network-title">
+      <div className="gn-wrap">
+        <header className="gn-head">
+          <h2 id="network-title">
+            One network. <span>Global possibilities.</span>
+          </h2>
+          <div>
+            <p>We connect businesses with the right suppliers, buyers and opportunities across international markets.</p>
+            <a href="#contact" className="gn-cta">
+              Explore opportunities <ArrowUpRight size={16} />
             </a>
-
-            <div className="network-stats">
-              <div>
-                <strong>01</strong>
-                <span>GLOBAL OUTLOOK</span>
-              </div>
-              <div>
-                <strong>02</strong>
-                <span>CONNECTED MARKETS</span>
-              </div>
-              <div>
-                <strong>∞</strong>
-                <span>NEW OPPORTUNITIES</span>
-              </div>
-            </div>
           </div>
+        </header>
 
-          <div className="network-visual">
-            <div className="network-visual-heading">
-              <span>SHREEM / WORLDWIDE</span>
-              <span className="network-live">
-                <i />
-                CONNECTED
-              </span>
-            </div>
+        <div className="gn-panel">
+        <svg className="gn-map" viewBox="300 40 400 172" role="img" aria-label="Trade routes from Mumbai to Asia Pacific, the Middle East, Europe and Africa">
+          <defs>
+            <pattern id="gn-dots" width="4" height="4" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.1" />
+            </pattern>
+          </defs>
+          <path d={land} fill="url(#gn-dots)" />
 
-            <div className="network-map">
-              <div className="map-grid" />
+          {regions.map(({ name, at: [x, y] }) => (
+            <g key={name} className={active === name ? "gn-route is-active" : "gn-route"} onClick={() => setActive(name)}>
+              <path pathLength={100} d={`M${home[0]} ${home[1]} Q${(home[0] + x) / 2} ${Math.min(home[1], y) - 35} ${x} ${y}`} />
+              <circle className="gn-runner" r="2">
+                <animateMotion dur="3s" repeatCount="indefinite" path={`M${home[0]} ${home[1]} Q${(home[0] + x) / 2} ${Math.min(home[1], y) - 35} ${x} ${y}`} />
+              </circle>
+              <circle cx={x} cy={y} r="3.5" />
+              <text x={x} y={y + 13}>{name}</text>
+            </g>
+          ))}
 
-              <svg
-                className="network-lines"
-                viewBox="0 0 700 540"
-                preserveAspectRatio="xMidYMid meet"
-                aria-hidden="true"
-              >
-                <defs>
-                  <radialGradient id="networkGlow">
-                    <stop offset="0%" stopColor="#0875f9" stopOpacity=".3" />
-                    <stop offset="100%" stopColor="#0875f9" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
+          <circle className="gn-pulse" cx={home[0]} cy={home[1]} r="5" />
+          <circle className="gn-home" cx={home[0]} cy={home[1]} r="5" />
+          <text className="gn-home-label" x={home[0] + 8} y={home[1] + 3}>Mumbai</text>
+        </svg>
 
-                <circle cx="365" cy="250" r="180" fill="url(#networkGlow)" />
-
-                <g className="network-route-lines">
-                  <path d="M350 255 Q245 125 160 185" />
-                  <path d="M350 255 Q390 100 470 125" />
-                  <path d="M350 255 Q520 215 575 300" />
-                  <path d="M350 255 Q280 390 220 410" />
-                  <path d="M350 255 Q440 380 485 420" />
-                  <path d="M160 185 Q300 65 470 125" />
-                  <path d="M470 125 Q560 190 575 300" />
-                  <path d="M220 410 Q360 470 485 420" />
-                </g>
-
-                <g className="network-points">
-                  <circle cx="350" cy="255" r="8" />
-                  <circle cx="160" cy="185" r="5" />
-                  <circle cx="470" cy="125" r="5" />
-                  <circle cx="575" cy="300" r="5" />
-                  <circle cx="220" cy="410" r="5" />
-                  <circle cx="485" cy="420" r="5" />
-                </g>
-              </svg>
-
-              <div className="network-center">
-                <div className="network-center-icon">
-                  <Globe2 size={31} strokeWidth={1.3} />
-                </div>
-                <span>SHREEM</span>
-                <small>GLOBAL TRADE</small>
-              </div>
-
-              <div className="network-marker marker-asia">
-                <span className="marker-dot" />
-                <div>
-                  <strong>ASIA PACIFIC</strong>
-                  <small>SUPPLY NETWORK</small>
-                </div>
-              </div>
-
-              <div className="network-marker marker-europe">
-                <span className="marker-dot" />
-                <div>
-                  <strong>EUROPE</strong>
-                  <small>MARKET ACCESS</small>
-                </div>
-              </div>
-
-              <div className="network-marker marker-middle-east">
-                <span className="marker-dot" />
-                <div>
-                  <strong>MIDDLE EAST</strong>
-                  <small>TRADE CONNECT</small>
-                </div>
-              </div>
-
-              <div className="network-marker marker-africa">
-                <span className="marker-dot" />
-                <div>
-                  <strong>AFRICA</strong>
-                  <small>NEW OPPORTUNITIES</small>
-                </div>
-              </div>
-
-              <div className="map-coordinate coordinate-one">
-                19°04' N / 72°52' E
-              </div>
-              <div className="map-coordinate coordinate-two">
-                GLOBAL NETWORK / 001
-              </div>
-            </div>
-
-            <div className="network-region-list">
-              {networkRegions.map((region) => (
-                <div className="network-region" key={region.number}>
-                  <span>{region.number}</span>
-                  <div>
-                    <strong>{region.name}</strong>
-                    <small>{region.detail}</small>
-                  </div>
-                  <MoveUpRight size={15} />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="network-bottomline">
-          <span>LOCAL EXPERTISE. INTERNATIONAL CONNECTIONS.</span>
-          <span>
-            LET'S BUILD SOMETHING GLOBAL <MapPin size={13} />
-          </span>
+        <ul className="gn-regions">
+          {regions.map(({ name, detail }) => (
+            <li key={name}>
+              <button type="button" aria-pressed={active === name} onClick={() => setActive(name)}>
+                <strong>{name}</strong>
+                <span>{detail}</span>
+                {visible && active === name && <i className="gn-progress" onAnimationEnd={next} />}
+              </button>
+            </li>
+          ))}
+        </ul>
         </div>
       </div>
     </section>

@@ -8,7 +8,7 @@ import {
   Search,
   RefreshCw,
 } from "lucide-react";
-
+import "../styles/blog.css";
 import { supabase } from "../lib/supabase";
 import {
   cachedFetch,
@@ -90,13 +90,8 @@ export default function Blog() {
                 .order("name", { ascending: true }),
             ]);
 
-            if (postsResult.error) {
-              throw postsResult.error;
-            }
-
-            if (categoriesResult.error) {
-              throw categoriesResult.error;
-            }
+            if (postsResult.error) throw postsResult.error;
+            if (categoriesResult.error) throw categoriesResult.error;
 
             const formattedPosts = (postsResult.data ?? []).map((post) => ({
               ...post,
@@ -125,9 +120,7 @@ export default function Blog() {
           setError("Unable to load articles. Please try again later.");
         }
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
     };
 
@@ -180,28 +173,36 @@ export default function Blog() {
         <div className="blog-container">
           <div className="blog-eyebrow">
             <span className="blog-eyebrow-line" />
-            SHREEM JOURNAL
+            <span>THE SHREEM JOURNAL</span>
+            <span className="blog-hero-index">01 / INSIGHTS</span>
           </div>
 
           <div className="blog-hero-content">
-            <div>
+            <div className="blog-hero-title">
+              <span className="blog-kicker">KNOWLEDGE BEYOND BORDERS</span>
               <h1>
-                Perspectives that
+                Ideas that shape
                 <br />
-                <span>move business forward.</span>
+                <span>global business.</span>
               </h1>
             </div>
 
-            <p>
-              Insights, ideas and perspectives on global trade, international
-              markets, sourcing and the opportunities shaping tomorrow's
-              businesses.
-            </p>
+            <div className="blog-hero-description">
+              <span className="blog-description-line" />
+              <p>
+                Perspectives on international trade, emerging markets,
+                sourcing and the opportunities connecting businesses
+                across borders.
+              </p>
+              <span className="blog-description-note">
+                TRADE · INSIGHT · OPPORTUNITY
+              </span>
+            </div>
           </div>
 
           <div className="blog-hero-bottom">
-            <span>KNOWLEDGE BEYOND BORDERS</span>
-            <span>GLOBAL TRADE · MARKET INSIGHTS · BUSINESS</span>
+            <span>EXPLORE OUR LATEST THINKING</span>
+            <span>SCROLL TO DISCOVER <ArrowRight size={13} /></span>
           </div>
         </div>
       </section>
@@ -209,57 +210,62 @@ export default function Blog() {
       <section className="blog-content-section">
         <div className="blog-container">
           <div className="blog-toolbar">
-            <div className="blog-categories">
-              <button
-                type="button"
-                className={activeCategory === "all" ? "active" : ""}
-                onClick={() => setActiveCategory("all")}
-              >
-                All articles
-              </button>
-
-              {categories.map((category) => (
-                <button
-                  type="button"
-                  key={category.id}
-                  className={
-                    activeCategory === category.slug ? "active" : ""
-                  }
-                  onClick={() => setActiveCategory(category.slug)}
-                >
-                  {category.name}
-                </button>
-              ))}
+            <div className="blog-toolbar-heading">
+              <span className="blog-section-label">THE JOURNAL</span>
+              <span className="blog-result-count">
+                {posts.length.toString().padStart(2, "0")} ARTICLES
+              </span>
             </div>
 
-            <label className="blog-search">
-              <Search size={17} />
+            <div className="blog-toolbar-controls">
+              <div className="blog-categories">
+                <button
+                  type="button"
+                  className={activeCategory === "all" ? "active" : ""}
+                  onClick={() => setActiveCategory("all")}
+                >
+                  All articles
+                </button>
 
-              <input
-                type="search"
-                placeholder="Search articles..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </label>
+                {categories.map((category) => (
+                  <button
+                    type="button"
+                    key={category.id}
+                    className={
+                      activeCategory === category.slug ? "active" : ""
+                    }
+                    onClick={() => setActiveCategory(category.slug)}
+                  >
+                    {category.name}
+                  </button>
+                ))}
+              </div>
+
+              <label className="blog-search">
+                <Search size={16} />
+                <input
+                  type="search"
+                  placeholder="Find an article"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </label>
+            </div>
           </div>
 
           {loading && (
-            <div className="blog-message">
-              Loading articles...
-            </div>
+            <div className="blog-message">Loading articles...</div>
           )}
 
           {!loading && error && (
             <div className="blog-message blog-error">
               <p>{error}</p>
-
               <button
                 type="button"
                 className="blog-back-link"
                 onClick={handleRetry}
               >
-                <RefreshCw size={16} />
+                <RefreshCw size={15} />
                 Try again
               </button>
             </div>
@@ -267,6 +273,7 @@ export default function Blog() {
 
           {!loading && !error && filteredPosts.length === 0 && (
             <div className="blog-message">
+              <span className="blog-section-label">NO RESULTS</span>
               <h3>No articles found.</h3>
               <p>Try another category or search term.</p>
             </div>
@@ -291,20 +298,26 @@ export default function Blog() {
                   )}
 
                   <span className="blog-image-label">
-                    FEATURED ARTICLE
+                    <span className="blog-image-label-dot" />
+                    EDITOR'S PICK
                   </span>
                 </div>
 
                 <div className="blog-featured-info">
+                  <div className="blog-featured-topline">
+                    <span className="blog-section-label">
+                      FEATURED STORY
+                    </span>
+                    <span>01</span>
+                  </div>
+
                   <div className="blog-post-meta">
                     <span>
                       {featuredPost.category?.name ?? "Global Trade"}
                     </span>
-
                     <span className="blog-meta-dot" />
-
                     <span>
-                      <CalendarDays size={14} />
+                      <CalendarDays size={13} />
                       {formatDate(featuredPost.published_at)}
                     </span>
                   </div>
@@ -317,7 +330,7 @@ export default function Blog() {
                   </p>
 
                   <span className="blog-read-link">
-                    Read article <ArrowUpRight size={18} />
+                    Explore article <ArrowUpRight size={17} />
                   </span>
                 </div>
               </Link>
@@ -325,22 +338,23 @@ export default function Blog() {
               {remainingPosts.length > 0 && (
                 <div className="blog-list-heading">
                   <div>
-                    <span className="blog-section-label">
-                      THE LATEST
-                    </span>
-                    <h2>More perspectives.</h2>
+                    <span className="blog-section-label">FRESH PERSPECTIVES</span>
+                    <h2>More to explore<span>.</span></h2>
                   </div>
 
-                  <span>{filteredPosts.length} ARTICLES</span>
+                  <span>
+                    {remainingPosts.length.toString().padStart(2, "0")} STORIES
+                  </span>
                 </div>
               )}
 
               <div className="blog-grid">
-                {remainingPosts.map((post) => (
+                {remainingPosts.map((post, index) => (
                   <Link
                     to={`/blog/${post.slug}`}
                     className="blog-card"
                     key={post.id}
+                    style={{ "--card-index": index } as React.CSSProperties}
                   >
                     <div className="blog-card-image">
                       {post.featured_image_url ? (
@@ -355,8 +369,12 @@ export default function Blog() {
                         </div>
                       )}
 
+                      <span className="blog-card-number">
+                        {(index + 2).toString().padStart(2, "0")}
+                      </span>
+
                       <span className="blog-card-arrow">
-                        <ArrowUpRight size={20} />
+                        <ArrowUpRight size={19} />
                       </span>
                     </div>
 
@@ -365,9 +383,7 @@ export default function Blog() {
                         <span>
                           {post.category?.name ?? "Global Trade"}
                         </span>
-
                         <span className="blog-meta-dot" />
-
                         <span>{formatDate(post.published_at)}</span>
                       </div>
 
@@ -379,7 +395,7 @@ export default function Blog() {
                       </p>
 
                       <span className="blog-card-read">
-                        Read more <ArrowRight size={15} />
+                        Read story <ArrowRight size={14} />
                       </span>
                     </div>
                   </Link>
@@ -390,22 +406,7 @@ export default function Blog() {
         </div>
       </section>
 
-      <section className="blog-cta">
-        <div className="blog-container blog-cta-inner">
-          <div>
-            <span>LET'S EXPLORE WHAT'S POSSIBLE</span>
-            <h2>
-              Your next opportunity
-              <br />
-              could be global.
-            </h2>
-          </div>
-
-          <Link to="#contact" className="blog-cta-link">
-            Talk to our team <ArrowUpRight size={19} />
-          </Link>
-        </div>
-      </section>
+     
     </main>
   );
 }

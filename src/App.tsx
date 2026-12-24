@@ -1,10 +1,5 @@
-
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Outlet,
-} from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route, Outlet, Link } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -28,12 +23,15 @@ import BlogPost from "./pages/BlogPost";
 
 import VisitorTracker from "./components/VisitorTracker";
 import ScrollToTop from "./components/ScrollToTop";
-
-import AdminApp from "../admin/src/App";
+import Seo from "./components/Seo";
+import ScrollAnimations from "./components/ScrollAnimations";
+import WhatsAppButton from "./components/WhatsAppButton";
+// Loaded only when someone opens /admin, so public pages stay lighter
+const AdminApp = lazy(() => import("../admin/src/App"));
 
 function HomePage() {
   return (
-    <>
+    <main>
       <Hero />
       <Certifications />
       <About />
@@ -42,10 +40,10 @@ function HomePage() {
       <GlobalNetwork />
       <OurCommitment />
       <Testimonials />
+      <Blog />
       <FAQ />
       <Contact />
-      <Blog />
-    </>
+    </main>
   );
 }
 
@@ -56,6 +54,8 @@ function PublicLayout() {
       <VisitorTracker />
       <Outlet />
       <Footer />
+      <ScrollAnimations />
+      <WhatsAppButton />
     </LanguageProvider>
   );
 }
@@ -64,44 +64,32 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <Seo />
 
       <Routes>
-        {/* Admin application */}
-        <Route path="/admin/*" element={<AdminApp />} />
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={<p>Loading…</p>}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
 
-        {/* Public website */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
-
-          {/* Products */}
           <Route path="/products" element={<ProductsPage />} />
-          <Route
-            path="/products/:slug"
-            element={<ProductDetails />}
-          />
-
-          {/* Blog */}
+          <Route path="/products/:slug" element={<ProductDetails />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
-
-          {/* Legal Pages */}
-          <Route
-            path="/terms-and-conditions"
-            element={<TermsAndConditions />}
-          />
-
-          <Route
-            path="/privacy-policy"
-            element={<PrivacyPolicy />}
-          />
-
-          {/* 404 Page */}
+          <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route
             path="*"
             element={
               <main className="product-detail-state">
                 <h1>Page not found</h1>
-                <a href="/">Back to homepage</a>
+                <Link to="/">Back to homepage</Link>
               </main>
             }
           />
