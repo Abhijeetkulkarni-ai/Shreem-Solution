@@ -17,7 +17,7 @@ export const company = {
   phone: {
     primary: "+91 9913811288",
     secondary: "",
-    whatsapp: "+91 9913811288",
+    whatsapp: "+91 7016183286",
   },
 
   address: {

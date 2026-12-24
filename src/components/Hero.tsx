@@ -11,7 +11,7 @@ export default function Hero() {
   return (
     <section className="hero" id="home">
       <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="/images/hero-poster.jpg">
-        <source src="/videos/global-trade.mp4" type="video/mp4" />
+        <source src="/videos/global-trade-small.mp4" type="video/mp4" />
       </video>
 
       <div className="hero-content">
@@ -50,11 +50,11 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="hero-stamp">
+      {/* <div className="hero-stamp">
         <span>SHREEM SOLUTION</span>
         <strong>GLOBAL TRADE</strong>
         <small>BEYOND BORDERS</small>
-      </div>
+      </div> */}
     </section>
   );
 }

@@ -18,7 +18,7 @@ export default function WhatsAppButton() {
           <p className="whatsapp-card-text">
             Have an import or export enquiry? Send us a message.
           </p>
-          <a href={`tel:+${number}`}>{company.phone.primary}</a>
+          <a href={`tel:+${number}`}>{company.phone.whatsapp}</a>
           <a href={`mailto:${company.email.primary}`}>{company.email.primary}</a>
           <a
             className="whatsapp-card-button"

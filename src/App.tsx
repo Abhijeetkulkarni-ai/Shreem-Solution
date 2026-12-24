@@ -15,11 +15,11 @@ import Contact from "./components/Contact";
 import Blog from "./components/Blog";
 import Footer from "./components/Footer";
 import { LanguageProvider } from "./contexts/LanguageContext";
-import TermsAndConditions from "./pages/TermsAndConditions";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import ProductsPage from "./pages/ProductsPage";
-import ProductDetails from "./pages/ProductDetails";
-import BlogPost from "./pages/BlogPost";
+const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const ProductsPage = lazy(() => import("./pages/ProductsPage"));
+const ProductDetails = lazy(() => import("./pages/ProductDetails"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
 
 import VisitorTracker from "./components/VisitorTracker";
 import ScrollToTop from "./components/ScrollToTop";
@@ -52,7 +52,9 @@ function PublicLayout() {
     <LanguageProvider>
       <Navbar />
       <VisitorTracker />
-      <Outlet />
+      <Suspense fallback={<main style={{ minHeight: "100vh" }} />}>
+        <Outlet />
+      </Suspense>
       <Footer />
       <ScrollAnimations />
       <WhatsAppButton />

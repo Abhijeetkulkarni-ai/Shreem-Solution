@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap");
+
 
 /* =========================================
    GLOBAL
@@ -10,7 +10,8 @@
   background: #f4ede1;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-
+  --text: #11100e;
+  --sans: "DM Sans", sans-serif;
   --background: #f4ede1;
   --blue: #0875f9;
   --blue-dark: #005bc9;
@@ -579,8 +580,6 @@ a {
   }
 }
 
-
-
 /* =========================================
    CERTIFICATIONS / TRUST MARQUEE
 ========================================= */
@@ -599,7 +598,7 @@ a {
   padding: 0 5%;
   margin: 0 0 22px;
   font-family: var(--sans);
-  color: #777168;
+  color: #66615a;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -1996,7 +1995,58 @@ a {
 .products-enquiry-link:hover {
   color: var(--blue);
 }
+/* =========================================
+   PRODUCTS — SCROLL REVEAL
+========================================= */
 
+.product-category-card,
+.products-bottom {
+  will-change: opacity, transform;
+}
+
+/* Product image zoom */
+.product-category-image {
+  overflow: hidden;
+}
+
+.product-category-image img {
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.product-category-card:hover .product-category-image img {
+  transform: scale(1.05);
+}
+
+/* Product card hover */
+.product-category-card {
+  transition: transform 0.35s ease;
+}
+
+.product-category-card:hover {
+  transform: translateY(-6px);
+}
+
+/* Enquiry link */
+.products-enquiry-link {
+  transition:
+    color 0.3s ease,
+    gap 0.3s ease;
+}
+
+.products-enquiry-link:hover {
+  gap: 15px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .product-category-card,
+  .product-category-image img,
+  .products-bottom,
+  .products-enquiry-link {
+    transition: none !important;
+    transform: none !important;
+  }
+}
 /* =========================================
    TABLET
 ========================================= */
@@ -2833,8 +2883,6 @@ a {
   transform: translate(3px, -3px);
 }
 
-
-
 /* =========================================
    COMMITMENT CARDS
 ========================================= */
@@ -2950,7 +2998,6 @@ a {
 /* =========================================
    LARGE DESKTOP
 ========================================= */
-
 
 /* =========================================
    REDUCED MOTION
@@ -3817,9 +3864,6 @@ a {
   );
   pointer-events: none;
 }
-
-
-
 
 /* =========================================
    FAQ SECTION — LIGHT THEME
@@ -4789,7 +4833,6 @@ section[id] {
   scroll-margin-top: 100px;
 }
 
-
 /* ========================================
    HOMEPAGE PRODUCT CATEGORIES
 ======================================== */
@@ -5653,8 +5696,6 @@ section[id] {
     grid-template-columns: 1fr;
   }
 }
-
-
 
 .legal-page {
   min-height: 100vh;

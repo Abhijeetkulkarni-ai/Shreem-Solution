@@ -320,7 +320,7 @@
 .footer .footer-credit {
   gap: 5px;
   /* extra space keeps "Back to top" clear of the translate button */
-  padding: 0 0 60px;
+  padding: 0 0 20px;
 }
 
 .footer .footer-legal-links a,

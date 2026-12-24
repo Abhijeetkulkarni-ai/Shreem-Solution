@@ -5,11 +5,12 @@ import {
     useContext,
     useEffect,
     useMemo,
+    useRef,
     useState,
     type ReactNode,
 } from "react";
 
-import { Languages, X, Search, Check } from "lucide-react";
+import { Languages, X, Search, Check, Sparkles } from "lucide-react";
 
 export type Language = string;
 
@@ -26,6 +27,7 @@ type LanguageContextType = {
 };
 
 const LanguageContext = createContext<LanguageContextType | null>(null);
+
 const STORAGE_KEY = "shreem-language";
 
 declare global {
@@ -46,24 +48,29 @@ declare global {
 }
 
 function getGoogleLanguage(): string | null {
+    if (typeof document === "undefined") return null;
+
     const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
 
     if (!match) return null;
 
     try {
         const value = decodeURIComponent(match[1]);
-        const language = value.match(/^\/en\/(.+)$/)?.[1];
-        return language || null;
+        return value.match(/^\/en\/(.+)$/)?.[1] || null;
     } catch {
         return null;
     }
 }
 
 function getInitialLanguage(): string {
+    if (typeof window === "undefined") return "en";
+
     try {
-        return getGoogleLanguage() ||
+        return (
+            getGoogleLanguage() ||
             localStorage.getItem(STORAGE_KEY) ||
-            "en";
+            "en"
+        );
     } catch {
         return getGoogleLanguage() || "en";
     }
@@ -78,11 +85,18 @@ function saveLanguage(language: string) {
 }
 
 function clearGoogleCookie() {
-    document.cookie =
-        "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+    const hostname = window.location.hostname;
 
-    document.cookie =
-        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${window.location.hostname}`;
+    const domains = ["", hostname, `.${hostname}`];
+
+    domains.forEach((domain) => {
+        const domainPart = domain ? `; domain=${domain}` : "";
+
+        document.cookie =
+            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domainPart}`;
+    });
+
+    saveLanguage("en");
 }
 
 export function LanguageProvider({
@@ -90,53 +104,97 @@ export function LanguageProvider({
 }: {
     children: ReactNode;
 }) {
-    const [language, updateLanguage] =
-        useState<string>(getInitialLanguage);
+    const [language, updateLanguage] = useState<string>(getInitialLanguage);
 
     const [translationError, setTranslationError] = useState(false);
+    const [isTranslating, setIsTranslating] = useState(false);
+
+    const [targetLanguage, setTargetLanguage] = useState(
+        "the selected language"
+    );
+
     const [dialogOpen, setDialogOpen] = useState(false);
     const [search, setSearch] = useState("");
+
+    const translationTimer = useRef<ReturnType<typeof setTimeout> | null>(
+        null
+    );
+
     const [languages, setLanguages] = useState<LanguageOption[]>([
         { code: "en", name: "English" },
     ]);
 
-    // Change language using Google's existing selector.
-    const setLanguage = useCallback((nextLanguage: string) => {
-        const googleSelect = document.querySelector<HTMLSelectElement>(
-            "#google_translate_element select.goog-te-combo"
+    const selectedLanguageName = useMemo(() => {
+        return (
+            languages.find((item) => item.code === targetLanguage)?.name ||
+            "the selected language"
         );
+    }, [languages, targetLanguage]);
 
-        if (nextLanguage === "en") {
-            saveLanguage("en");
-            updateLanguage("en");
-            setDialogOpen(false);
-
-            if (googleSelect) {
-                googleSelect.value = "en";
-                googleSelect.dispatchEvent(new Event("change"));
-            } else {
-                clearGoogleCookie();
-                window.location.reload();
-            }
-
-            return;
+    const stopTranslationTimer = useCallback(() => {
+        if (translationTimer.current) {
+            window.clearTimeout(translationTimer.current);
+            translationTimer.current = null;
         }
-
-        if (!googleSelect) {
-            console.warn("Google Translate selector is not ready.");
-            return;
-        }
-
-        googleSelect.value = nextLanguage;
-        googleSelect.dispatchEvent(new Event("change"));
-
-        saveLanguage(nextLanguage);
-        updateLanguage(nextLanguage);
-        setDialogOpen(false);
-        setSearch("");
     }, []);
 
-    // Initialize Google's language selector.
+    // Apply selected language with a full-screen transition.
+    const setLanguage = useCallback(
+        (nextLanguage: string) => {
+            if (isTranslating) return;
+
+            setTargetLanguage(nextLanguage);
+            setTranslationError(false);
+            setDialogOpen(false);
+            setSearch("");
+            setIsTranslating(true);
+
+            if (translationTimer.current) {
+                window.clearTimeout(translationTimer.current);
+                translationTimer.current = null;
+            }
+
+            // Return website to its original English version.
+            if (nextLanguage === "en") {
+                clearGoogleCookie();
+                updateLanguage("en");
+
+                translationTimer.current = window.setTimeout(() => {
+                    window.location.reload();
+                }, 900);
+
+                return;
+            }
+
+            const googleSelect = document.querySelector<HTMLSelectElement>(
+                "#google_translate_element select.goog-te-combo"
+            );
+
+            if (!googleSelect) {
+                setTranslationError(true);
+                setIsTranslating(false);
+                return;
+            }
+
+            googleSelect.value = nextLanguage;
+
+            googleSelect.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+
+            saveLanguage(nextLanguage);
+            updateLanguage(nextLanguage);
+
+            // Keep the transition visible while Google applies translation.
+            translationTimer.current = window.setTimeout(() => {
+                setIsTranslating(false);
+                translationTimer.current = null;
+            }, 2600);
+        },
+        [isTranslating]
+    );
+
+    // Initialize Google Translate.
     useEffect(() => {
         let cancelled = false;
 
@@ -149,15 +207,9 @@ export function LanguageProvider({
 
             if (!mount || mount.dataset.initialized === "true") return;
 
-            mount.dataset.initialized = "true";
-
             try {
-                const TranslateElement = window.google?.translate?.TranslateElement;
-
-                if (typeof TranslateElement !== "function") {
-                    mount.dataset.initialized = "false";
-                    return;
-                }
+                const TranslateElement =
+                    window.google.translate.TranslateElement;
 
                 new TranslateElement(
                     {
@@ -167,9 +219,14 @@ export function LanguageProvider({
                     "google_translate_element"
                 );
 
+                mount.dataset.initialized = "true";
                 setTranslationError(false);
             } catch (error) {
-                console.error("Google Translate initialization failed:", error);
+                console.error(
+                    "Google Translate initialization failed:",
+                    error
+                );
+
                 mount.dataset.initialized = "false";
                 setTranslationError(true);
             }
@@ -186,13 +243,18 @@ export function LanguageProvider({
 
             if (!script) {
                 script = document.createElement("script");
+
                 script.id = "google-translate-script";
+
                 script.src =
                     "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+
                 script.async = true;
 
                 script.onerror = () => {
-                    if (!cancelled) setTranslationError(true);
+                    if (!cancelled) {
+                        setTranslationError(true);
+                    }
                 };
 
                 document.body.appendChild(script);
@@ -206,7 +268,7 @@ export function LanguageProvider({
         };
     }, []);
 
-    // Read Google's available languages.
+    // Read available Google Translate languages.
     useEffect(() => {
         const updateLanguages = () => {
             const select = document.querySelector<HTMLSelectElement>(
@@ -237,7 +299,7 @@ export function LanguageProvider({
         return () => window.clearInterval(interval);
     }, []);
 
-    // Synchronize language state with Google Translate.
+    // Keep React state synchronized with Google's translation cookie.
     useEffect(() => {
         let previousCookieLanguage = getGoogleLanguage();
 
@@ -270,19 +332,23 @@ export function LanguageProvider({
     // Set document language and direction.
     useEffect(() => {
         document.documentElement.lang = language;
+
         document.documentElement.dir =
             language === "ar" ? "rtl" : "ltr";
     }, [language]);
 
-    // Lock background scrolling while dialog is open.
+    // Lock background scrolling during dialog or translation transition.
     useEffect(() => {
-        if (!dialogOpen) return;
+        if (!dialogOpen && !isTranslating) return;
 
         const previousOverflow = document.body.style.overflow;
+
         document.body.style.overflow = "hidden";
 
         const handleEscape = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setDialogOpen(false);
+            if (event.key === "Escape" && dialogOpen && !isTranslating) {
+                setDialogOpen(false);
+            }
         };
 
         window.addEventListener("keydown", handleEscape);
@@ -291,9 +357,14 @@ export function LanguageProvider({
             document.body.style.overflow = previousOverflow;
             window.removeEventListener("keydown", handleEscape);
         };
-    }, [dialogOpen]);
+    }, [dialogOpen, isTranslating]);
 
-    // Search languages.
+    // Clean up transition timer.
+    useEffect(() => {
+        return () => stopTranslationTimer();
+    }, [stopTranslationTimer]);
+
+    // Filter languages.
     const filteredLanguages = useMemo(() => {
         const query = search.trim().toLowerCase();
 
@@ -311,19 +382,46 @@ export function LanguageProvider({
             value={{
                 language,
                 setLanguage,
-                isTranslating: false,
+                isTranslating,
                 translationError,
             }}
         >
             <>
-
-                {/* Floating language selector */}
+                {/* Floating language widget */}
                 <div
                     className="google-translate-floating"
                     data-no-translate
                     translate="no"
                 >
-                    <Languages size={18} />
+                    <div className="language-popup">
+                        <div className="language-card">
+                            <div className="language-card-header">
+                                <Languages size={19} />
+                                <span>Select Language</span>
+                            </div>
+
+                            <div className="language-card-current">
+                                Current language:{" "}
+                                <strong>
+                                    {languages.find(
+                                        (item) => item.code === language
+                                    )?.name || "English"}
+                                </strong>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="language-card-button"
+                                onClick={() => {
+                                    setSearch("");
+                                    setDialogOpen(true);
+                                }}
+                            >
+                                <span>Change Language</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </div>
 
                     <button
                         type="button"
@@ -332,16 +430,19 @@ export function LanguageProvider({
                             setSearch("");
                             setDialogOpen(true);
                         }}
+                        aria-label="Choose website language"
                     >
-                        {languages.find((item) => item.code === language)?.name ||
-                            "Choose Language"}
+                        <Languages size={23} />
                     </button>
-
-                    {/* Google Translate runs in the background */}
-                    <div id="google_translate_element" />
                 </div>
 
-                {/* Full-screen language dialog */}
+                {/* Google Translate engine */}
+                <div
+                    id="google_translate_element"
+                    data-no-translate
+                />
+
+                {/* Language selection dialog */}
                 {dialogOpen && (
                     <div
                         className="language-dialog-overlay"
@@ -367,7 +468,8 @@ export function LanguageProvider({
                                     </h2>
 
                                     <p>
-                                        Select your preferred language to explore our website.
+                                        Select your preferred language to
+                                        explore our website.
                                     </p>
                                 </div>
 
@@ -388,7 +490,9 @@ export function LanguageProvider({
                                     type="search"
                                     placeholder="Search languages..."
                                     value={search}
-                                    onChange={(event) => setSearch(event.target.value)}
+                                    onChange={(event) =>
+                                        setSearch(event.target.value)
+                                    }
                                     autoFocus
                                 />
                             </div>
@@ -402,8 +506,11 @@ export function LanguageProvider({
                                     <button
                                         type="button"
                                         key={item.code}
-                                        className={`language-option ${language === item.code ? "active" : ""
-                                            }`}
+                                        className={`language-option ${
+                                            language === item.code
+                                                ? "active"
+                                                : ""
+                                        }`}
                                         onClick={() => setLanguage(item.code)}
                                     >
                                         <span>{item.name}</span>
@@ -425,6 +532,54 @@ export function LanguageProvider({
                                 Translation provided by Google Translate.
                             </footer>
                         </section>
+                    </div>
+                )}
+
+                {/* FULL-SCREEN TRANSLATION ANIMATION */}
+                {isTranslating && (
+                    <div
+                        className="translation-transition"
+                        data-no-translate
+                        translate="no"
+                        role="status"
+                        aria-live="polite"
+                    >
+                        <div className="translation-transition-content">
+                            <div className="translation-icon-wrap">
+                                <div className="translation-icon-ring" />
+
+                                <div className="translation-icon">
+                                    <Languages
+                                        size={34}
+                                        strokeWidth={1.7}
+                                    />
+                                </div>
+
+                                <Sparkles
+                                    className="translation-sparkle"
+                                    size={21}
+                                />
+                            </div>
+
+                            <span className="translation-eyebrow">
+                                SHREEM SOLUTIONS
+                            </span>
+
+                            <h2>Changing your language</h2>
+
+                            <p>
+                                Preparing your website in{" "}
+                                <strong>{selectedLanguageName}</strong>
+                            </p>
+
+                            <div className="translation-progress">
+                                <span />
+                            </div>
+
+                            <span className="translation-caption">
+                                Translating website...
+                            </span>
+                        </div>
                     </div>
                 )}
 

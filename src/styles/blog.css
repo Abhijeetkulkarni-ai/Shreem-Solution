@@ -21,7 +21,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  padding: 105px 0 24px;
+  padding: 10px 0 24px;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
 }
@@ -71,7 +71,7 @@
   grid-template-columns: 1.3fr 0.7fr;
   align-items: end;
   gap: 50px;
-  margin-top: 45px;
+  margin-top: 5px;
 }
 
 .blog-kicker {

@@ -5,9 +5,9 @@ import path from "node:path";
 
 const SITE_URL = "https://shreemsolutions.co.in";
 const OUTPUT_DIR = path.resolve("dist");
+const PAGE_SIZE = 1000;
 
 const env = loadEnv("production", process.cwd(), "VITE_");
-
 const supabaseUrl = env.VITE_SUPABASE_URL;
 const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY;
 
@@ -17,7 +17,13 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-const today = new Date().toISOString().split("T")[0];
+const staticPages = [
+  { path: "/", priority: "1.0", changefreq: "weekly" },
+  { path: "/products", priority: "0.9", changefreq: "daily" },
+  { path: "/blog", priority: "0.8", changefreq: "daily" },
+  { path: "/terms-and-conditions", priority: "0.3", changefreq: "yearly" },
+  { path: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
+];
 
 function escapeXml(value) {
   return String(value)
@@ -30,14 +36,13 @@ function escapeXml(value) {
 
 async function fetchAllRows(table) {
   const rows = [];
-  const pageSize = 1000;
-  let from = 0;
 
-  while (true) {
+  for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await supabase
       .from(table)
       .select("slug,status")
-      .range(from, from + pageSize - 1);
+      .order("slug")
+      .range(from, from + PAGE_SIZE - 1);
 
     if (error) {
       throw new Error(`Could not fetch ${table}: ${error.message}`);
@@ -45,14 +50,19 @@ async function fetchAllRows(table) {
 
     rows.push(...(data ?? []));
 
-    if (!data || data.length < pageSize) {
-      break;
-    }
-
-    from += pageSize;
+    if (!data || data.length < PAGE_SIZE) return rows;
   }
+}
 
-  return rows;
+function toPages(rows, { statuses, prefix, priority, changefreq }) {
+  return rows
+    .filter((row) => row.slug)
+    .filter((row) => statuses.includes(String(row.status ?? "").toLowerCase()))
+    .map((row) => ({
+      path: `${prefix}/${encodeURIComponent(row.slug)}`,
+      priority,
+      changefreq,
+    }));
 }
 
 async function generateSitemap() {
@@ -63,58 +73,42 @@ async function generateSitemap() {
     fetchAllRows("blog_posts"),
   ]);
 
-  const staticPages = [
-    { path: "/", priority: "1.0", changefreq: "weekly" },
-    { path: "/products", priority: "0.9", changefreq: "daily" },
-    { path: "/blog", priority: "0.8", changefreq: "daily" },
-  ];
+  const productPages = toPages(products, {
+    statuses: ["published", "active"],
+    prefix: "/products",
+    priority: "0.8",
+    changefreq: "weekly",
+  });
 
-  const productPages = products
-    .filter((product) =>
-      ["published", "active"].includes(
-        String(product.status ?? "").toLowerCase(),
-      ),
-    )
-    .filter((product) => product.slug)
-    .map((product) => ({
-      path: `/products/${encodeURIComponent(product.slug)}`,
-      priority: "0.8",
-      changefreq: "weekly",
-    }));
-
-  const blogPages = blogs
-    .filter((blog) => String(blog.status ?? "").toLowerCase() === "published")
-    .filter((blog) => blog.slug)
-    .map((blog) => ({
-      path: `/blog/${encodeURIComponent(blog.slug)}`,
-      priority: "0.7",
-      changefreq: "monthly",
-    }));
+  const blogPages = toPages(blogs, {
+    statuses: ["published"],
+    prefix: "/blog",
+    priority: "0.7",
+    changefreq: "monthly",
+  });
 
   const allPages = [...staticPages, ...productPages, ...blogPages];
 
   const urls = allPages
     .map(
-      (page) => `
-  <url>
+      (page) => `  <url>
     <loc>${escapeXml(`${SITE_URL}${page.path}`)}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
   </url>`,
     )
-    .join("");
+    .join("\n");
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}
-</urlset>`;
+</urlset>
+`;
 
   await mkdir(OUTPUT_DIR, { recursive: true });
+  await writeFile(path.join(OUTPUT_DIR, "sitemap.xml"), sitemap, "utf8");
 
-  await writeFile(path.join(OUTPUT_DIR, "sitemap.xml"), sitemap.trim(), "utf8");
-
-  console.log(`Sitemap generated successfully.`);
+  console.log("Sitemap generated successfully.");
   console.log(`Static pages: ${staticPages.length}`);
   console.log(`Product pages: ${productPages.length}`);
   console.log(`Blog pages: ${blogPages.length}`);

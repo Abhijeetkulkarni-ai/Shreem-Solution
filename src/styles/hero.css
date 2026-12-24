@@ -74,8 +74,6 @@
   max-width: 850px;
 }
 
-/* EYEBROW */
-
 .eyebrow {
   color: var(--blue);
   font-size: 12px;
@@ -161,15 +159,13 @@
   max-width: 100%;
   margin-top: clamp(18px, 3vh, 26px);
 
-  border: 1px solid var(--border);
   background: rgba(244, 237, 225, 0.82);
 }
 
 .hero-trust > div {
   display: flex;
   align-items: center;
-  gap: 9px;
-
+  gap: 10px;
   padding: 11px 14px;
   border-right: 1px solid var(--border);
 }
@@ -198,45 +194,108 @@
 }
 
 /* =========================================
-   HERO STAMP
+   HERO STAMP — VINTAGE INK SEAL
 ========================================= */
 
 .hero-stamp {
   position: absolute;
   right: 7%;
   bottom: 35px;
-  z-index: 2;
+  z-index: 3;
 
-  width: 95px;
-  height: 95px;
-
-  border: 3px double #ef543b;
-  border-radius: 50%;
-
-  color: #ef543b;
-  background: rgba(244, 237, 225, 0.75);
+  width: 104px;
+  height: 104px;
+  box-sizing: border-box;
 
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
+  gap: 4px;
 
-  transform: rotate(-12deg);
+  border: 3px solid rgba(169, 54, 43, 0.9);
+  border-radius: 50%;
+
+  outline: 1.5px dashed rgba(169, 54, 43, 0.8);
+  outline-offset: -9px;
+
+  color: #a9362b;
+  background: rgba(244, 237, 225, 0.12);
+
   font-family: var(--serif);
   text-align: center;
-  gap: 4px;
+
+  transform: rotate(-12deg);
+
+  box-shadow:
+    inset 0 0 0 2px rgba(169, 54, 43, 0.13),
+    0 2px 4px rgba(55, 35, 20, 0.08);
+
+  overflow: hidden;
+}
+
+/* INNER CIRCLE */
+
+.hero-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+
+  border: 1.5px solid rgba(169, 54, 43, 0.8);
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+/* INK DISTRESS */
+
+.hero-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  border-radius: 50%;
+
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(169, 54, 43, 0.35) 0.7px,
+      transparent 1.2px
+    ),
+    radial-gradient(
+      circle,
+      rgba(169, 54, 43, 0.2) 0.6px,
+      transparent 1px
+    );
+
+  background-size: 7px 9px, 11px 13px;
+  background-position: 0 0, 3px 5px;
+
+  opacity: 0.45;
+  mix-blend-mode: multiply;
+
+  pointer-events: none;
 }
 
 .hero-stamp span {
   font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 
 .hero-stamp strong {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
 }
 
 .hero-stamp small {
   font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
 
 /* =========================================
@@ -327,27 +386,22 @@
    MOBILE
 ========================================= */
 
-/* =========================================
-   MOBILE
-========================================= */
-
 @media (max-width: 560px) {
   .hero {
     height: auto;
     min-height: 100svh;
-    padding: 55px 6% 0px;
+    padding: 55px 6% 0;
     align-items: center;
   }
 
   .hero-video {
-    z-index: 0;
-    object-position: 12% from-top;
+    z-index: -2;
+    object-position: 50% center;
   }
 
-  /* FULL VIDEO GRADIENT OVERLAY */
-
   .hero::before {
-    z-index: 1;
+    z-index: -1;
+
     background: linear-gradient(
       180deg,
       rgba(244, 237, 225, 0.88) 0%,
@@ -355,7 +409,6 @@
       rgba(244, 237, 225, 0.85) 60%,
       rgba(244, 237, 225, 0.696) 100%
     );
-    pointer-events: none;
   }
 
   .hero-content {
@@ -393,15 +446,17 @@
     font-size: 11px;
   }
 
-  /* MOBILE TRUST — ONE ITEM PER ROW */
+  /* MOBILE TRUST */
 
   .hero-trust {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+
     width: 100%;
     max-width: 100%;
     margin-top: 22px;
+
     border: none;
     background: transparent;
   }
@@ -411,10 +466,11 @@
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 12px;
+
     width: 100%;
     min-height: 48px;
     padding: 7px 4px;
+
     border: none;
     background: transparent;
     text-align: left;
@@ -509,6 +565,26 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-video {
-    display: none;
+    /* Keep video visible; disable animated movement instead. */
+    animation: none !important;
+  }
+}
+
+/* =========================================
+   MOBILE NAVBAR SPACING
+========================================= */
+
+@media (max-width: 900px) {
+  main #home {
+    margin-top: 70px;
+    min-height: auto;
+    padding-top: 28px;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  main #home {
+    margin-top: 66px;
   }
 }
