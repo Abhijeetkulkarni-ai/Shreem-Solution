@@ -1,4 +1,3 @@
-
 import {
     createContext,
     useCallback,
@@ -29,6 +28,8 @@ type LanguageContextType = {
 const LanguageContext = createContext<LanguageContextType | null>(null);
 
 const STORAGE_KEY = "shreem-language";
+const SCRIPT_ID = "google-translate-script";
+const COMBO_SELECTOR = "#google_translate_element select.goog-te-combo";
 
 declare global {
     interface Window {
@@ -45,6 +46,11 @@ declare global {
             };
         };
     }
+}
+
+// Google defines window.google.translate before TranslateElement is ready.
+function isTranslateReady() {
+    return typeof window.google?.translate?.TranslateElement === "function";
 }
 
 function getGoogleLanguage(): string | null {
@@ -148,11 +154,7 @@ export function LanguageProvider({
             setDialogOpen(false);
             setSearch("");
             setIsTranslating(true);
-
-            if (translationTimer.current) {
-                window.clearTimeout(translationTimer.current);
-                translationTimer.current = null;
-            }
+            stopTranslationTimer();
 
             // Return website to its original English version.
             if (nextLanguage === "en") {
@@ -166,9 +168,8 @@ export function LanguageProvider({
                 return;
             }
 
-            const googleSelect = document.querySelector<HTMLSelectElement>(
-                "#google_translate_element select.goog-te-combo"
-            );
+            const googleSelect =
+                document.querySelector<HTMLSelectElement>(COMBO_SELECTOR);
 
             if (!googleSelect) {
                 setTranslationError(true);
@@ -191,7 +192,7 @@ export function LanguageProvider({
                 translationTimer.current = null;
             }, 2600);
         },
-        [isTranslating]
+        [isTranslating, stopTranslationTimer]
     );
 
     // Initialize Google Translate.
@@ -199,7 +200,7 @@ export function LanguageProvider({
         let cancelled = false;
 
         const initializeGoogleTranslate = () => {
-            if (cancelled || !window.google?.translate) return;
+            if (cancelled || !isTranslateReady()) return;
 
             const mount = document.getElementById(
                 "google_translate_element"
@@ -209,7 +210,7 @@ export function LanguageProvider({
 
             try {
                 const TranslateElement =
-                    window.google.translate.TranslateElement;
+                    window.google!.translate!.TranslateElement;
 
                 new TranslateElement(
                     {
@@ -232,35 +233,21 @@ export function LanguageProvider({
             }
         };
 
+        // Google calls this once its script is fully ready.
         window.googleTranslateElementInit = initializeGoogleTranslate;
 
-        if (window.google?.translate) {
+        if (isTranslateReady()) {
             initializeGoogleTranslate();
-        } else {
-            let script = document.getElementById(
-                "google-translate-script"
-            ) as HTMLScriptElement | null;
+        } else if (!document.getElementById(SCRIPT_ID)) {
+            const script = document.createElement("script");
 
-            if (!script) {
-                script = document.createElement("script");
+            script.id = SCRIPT_ID;
+            script.src =
+                "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+            script.async = true;
+            script.onerror = () => setTranslationError(true);
 
-                script.id = "google-translate-script";
-
-                script.src =
-                    "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-
-                script.async = true;
-
-                script.onerror = () => {
-                    if (!cancelled) {
-                        setTranslationError(true);
-                    }
-                };
-
-                document.body.appendChild(script);
-            } else {
-                script.addEventListener("load", initializeGoogleTranslate);
-            }
+            document.body.appendChild(script);
         }
 
         return () => {
@@ -270,10 +257,11 @@ export function LanguageProvider({
 
     // Read available Google Translate languages.
     useEffect(() => {
+        let interval: number | undefined;
+
         const updateLanguages = () => {
-            const select = document.querySelector<HTMLSelectElement>(
-                "#google_translate_element select.goog-te-combo"
-            );
+            const select =
+                document.querySelector<HTMLSelectElement>(COMBO_SELECTOR);
 
             if (!select) return;
 
@@ -289,12 +277,14 @@ export function LanguageProvider({
                     { code: "en", name: "English" },
                     ...available.filter((item) => item.code !== "en"),
                 ]);
+
+                // The list is loaded, so stop checking.
+                window.clearInterval(interval);
             }
         };
 
+        interval = window.setInterval(updateLanguages, 1000);
         updateLanguages();
-
-        const interval = window.setInterval(updateLanguages, 1000);
 
         return () => window.clearInterval(interval);
     }, []);
@@ -333,8 +323,11 @@ export function LanguageProvider({
     useEffect(() => {
         document.documentElement.lang = language;
 
-        document.documentElement.dir =
-            language === "ar" ? "rtl" : "ltr";
+        document.documentElement.dir = ["ar", "fa", "iw", "he", "ur"].includes(
+            language
+        )
+            ? "rtl"
+            : "ltr";
     }, [language]);
 
     // Lock background scrolling during dialog or translation transition.
