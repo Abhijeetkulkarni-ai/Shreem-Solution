@@ -9,7 +9,7 @@ import Services from "./components/Services";
 import Products from "./components/Products";
 import GlobalNetwork from "./components/GlobalNetwork";
 import OurCommitment from "./components/OurCommitment";
-import Testimonials from "./components/Testimonials";
+// import Testimonials from "./components/Testimonials";
 import FAQ from "./components/FAQ";
 import Contact from "./components/Contact";
 import Blog from "./components/Blog";
@@ -39,7 +39,7 @@ function HomePage() {
       <Products />
       <GlobalNetwork />
       <OurCommitment />
-      <Testimonials />
+      {/* <Testimonials /> */}
       <Blog />
       <FAQ />
       <Contact />
