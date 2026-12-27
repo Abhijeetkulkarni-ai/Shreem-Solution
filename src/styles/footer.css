@@ -324,14 +324,12 @@
 }
 
 .footer .footer-legal-links a,
-.footer .footer-credit {
-  color: #77736c;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: color 0.2s ease;
+.footer .footer-credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 6px 2px;
+  box-sizing: border-box;
 }
 
 .footer .footer-credit a {

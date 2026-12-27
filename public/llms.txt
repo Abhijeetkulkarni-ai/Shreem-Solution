@@ -1,0 +1,17 @@
+# Shreem Solutions
+
+> Official website of Shreem Solutions.
+
+Shreem Solutions official website:
+https://shreemsolution.co.in/
+
+## Website
+
+- [Homepage](https://shreemsolution.co.in/): Official company website.
+- [XML Sitemap](https://shreemsolution.co.in/sitemap.xml): Discover indexed website pages.
+- [Robots.txt](https://shreemsolution.co.in/robots.txt): Website crawling instructions.
+
+## Content
+
+The website may contain company information, products, services, and published articles.
+

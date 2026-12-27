@@ -1,0 +1,18 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:shreemsolution.co.in:catalog:root",
+      "displayName": "Shreem Solutions",
+      "type": "application/ai-catalog+json",
+      "url": "https://shreemsolution.co.in/",
+      "description": "Official website and information about Shreem Solutions, its products, services, and global trade activities.",
+      "representativeQueries": [
+        "Learn about Shreem Solutions",
+        "Explore Shreem Solutions products",
+        "Find information about Shreem Solutions services",
+        "Read Shreem Solutions articles and company updates"
+      ]
+    }
+  ]
+}

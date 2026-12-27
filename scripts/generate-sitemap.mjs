@@ -3,7 +3,7 @@ import { loadEnv } from "vite";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const SITE_URL = "https://shreemsolutions.co.in";
+const SITE_URL = "https://shreemsolution.co.in";
 const OUTPUT_DIR = path.resolve("dist");
 const PAGE_SIZE = 1000;
 

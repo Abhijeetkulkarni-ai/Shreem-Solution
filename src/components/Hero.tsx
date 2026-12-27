@@ -10,7 +10,16 @@ const trust = [
 export default function Hero() {
   return (
     <section className="hero" id="home">
-      <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="/images/hero-poster.jpg">
+      <video
+        className="hero-video"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster="/images/hero-poster.webp"
+        aria-hidden="true"
+      >
         <source src="/videos/global-trade-small.mp4" type="video/mp4" />
       </video>
 

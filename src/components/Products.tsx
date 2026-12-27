@@ -250,6 +250,8 @@ export default function Products() {
                   <img
                     src={product.image}
                     alt={product.title}
+                    width={800}
+                    height={1000}
                     loading="lazy"
                   />
 

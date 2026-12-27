@@ -290,6 +290,8 @@ export default function Blog() {
                     <img
                       src={featuredPost.featured_image_url}
                       alt={featuredPost.title}
+                      width={1200}
+                      height={800}
                     />
                   ) : (
                     <div className="blog-image-placeholder">
@@ -361,6 +363,8 @@ export default function Blog() {
                         <img
                           src={post.featured_image_url}
                           alt={post.title}
+                          width={600}
+                          height={400}
                           loading="lazy"
                         />
                       ) : (
@@ -406,7 +410,7 @@ export default function Blog() {
         </div>
       </section>
 
-     
+
     </main>
   );
 }
