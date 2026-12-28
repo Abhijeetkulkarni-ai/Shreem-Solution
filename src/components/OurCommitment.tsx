@@ -5,7 +5,7 @@ const founders = [
 
   {
     name: "Meera Makwana",
-    designation: "CHIEF EXECUTIVE OFFICER",
+    designation: "Managing director",
     image: "/images/MEERA-MAKWANA.jpeg",
     description:
       "Leads the company's vision and overall strategy, driving sustainable growth, operational excellence and dependable international trade solutions.",
