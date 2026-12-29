@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+
 Disallow: /admin
 
-Sitemap: https://shreemsolution.co.in/sitemap.xml
+Sitemap: https://www.shreemsolution.co.in/sitemap.xml
